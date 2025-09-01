@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "QIWI Payout API (Mock Tests)",
+    "_postman_id": "b4c1d4c7-5f12-4b67-9b10-df56f1e7a3f0",
+    "description": "Тестовая коллекция для проверки доступности, баланса и платежей по документации QIWI Payout API (v1). Работает только как пример, без обращения к реальному сервису.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Check Service Availability",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/payouts/v1/payments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "payouts",
+            "v1",
+            "payments"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response is valid JSON', () => pm.response.json());"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Balance",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/payouts/v1/balance",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "payouts",
+            "v1",
+            "balance"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Balance > 0', () => pm.expect(json.balance).to.be.above(0));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Payment (1 RUB)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/payouts/v1/payment",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "payouts",
+            "v1",
+            "payment"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": {\n    \"value\": 1.0,\n    \"currency\": \"RUB\"\n  },\n  \"recipient\": {\n    \"account\": \"79161234567\"\n  },\n  \"comment\": \"Test payment\"\n}"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Created payment', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.environment.set('paymentId', json.id);",
+              "pm.test('Amount matches', () => pm.expect(json.amount.value).to.eql(1.00));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check Payment Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/payouts/v1/payment/{{paymentId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "payouts",
+            "v1",
+            "payment",
+            "{{paymentId}}",
+            "status"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Payment executed', () => pm.expect(json.status || json.state.code).to.eql('Executed'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://sandbox.qiwi.com"
+    },
+    {
+      "key": "authToken",
+      "value": "YOUR_API_TOKEN"
+    },
+    {
+      "key": "paymentId",
+      "value": ""
+    }
+  ]
+}
